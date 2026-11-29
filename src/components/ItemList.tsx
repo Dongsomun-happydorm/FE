@@ -80,7 +80,7 @@ export default function ItemList({
     <li
       className={`relative flex min-h-[85px] items-center gap-2 rounded-xl px-4 ${bg ?? backgroundColor[status]}`}
     >
-      {status === 'sharing' && isOwner && bg === undefined && (
+      {status === 'sharing' && isOwner && onClose !== undefined && (
         <button
           type="button"
           aria-label="나눔 취소"
