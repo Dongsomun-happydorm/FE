@@ -9,18 +9,18 @@ interface SubButtonProps {
 const variantStyles = {
   main: {
     base: 'bg-secondary-500 text-primary-50',
-    hover: 'hover:bg-secondary-600',
-    disabled: 'bg-gray-100 text-gray-400',
+    hover: 'hover:bg-secondary-400',
+    disabled: 'bg-secondary-500 text-primary-50 opacity-40',
   },
   sub: {
     base: 'bg-secondary-100 text-secondary-500',
     hover: 'hover:bg-secondary-200',
-    disabled: 'bg-secondary-100 text-secondary-500 opacity-40',
+    disabled: 'bg-gray-100 text-gray-400',
   },
   'primary-sub': {
     base: 'bg-primary-100 text-primary-500',
     hover: 'hover:bg-primary-200',
-    disabled: 'bg-primary-100 text-primary-500 opacity-40',
+    disabled: 'bg-gray-100 text-gray-400',
   },
 }
 
@@ -38,7 +38,7 @@ export default function SubButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`flex w-[170px] items-center justify-center rounded-xl px-[47px] py-[19px] typography-body1-semibold transition-colors ${
+      className={`flex h-15 w-42.5 items-center justify-center rounded-xl px-11.75 typography-body1-semibold transition-colors ${
         disabled
           ? `${styles.disabled} cursor-not-allowed`
           : `${styles.base} ${styles.hover} cursor-pointer`
