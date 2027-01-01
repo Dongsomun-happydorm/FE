@@ -17,6 +17,8 @@ export interface LocationPin {
   location?: string
   image?: string | Blob
   isOwner: boolean
+  zone: string   // '공용' | 'A동' | 'B동'
+  floor: string  // 'B1' | '1F' | '2F' | ...
 }
 
 type ReservationState = 'sharing' | 'reserved' | 'completed'
@@ -30,9 +32,9 @@ interface FloorMapProps {
 const LOUNGE_ZONE = { left: 52, top: 24, width: 20, height: 34 }
 
 const defaultPins: LocationPin[] = [
-  { id: '1', x: 50, y: 30, type: 'sharing', name: '물품1', quantity: 1, unit: '개', isOwner: false },
-  { id: '2', x: 25, y: 50, type: 'sharing', name: '물품2', quantity: 2, unit: '개', isOwner: true },
-  { id: '3', x: 75, y: 50, type: 'completed', name: '물품3', quantity: 1, unit: '개', isOwner: false },
+  { id: '1', x: 50, y: 30, type: 'sharing', name: '물품1', quantity: 1, unit: '개', isOwner: false, zone: 'B동', floor: '4F' },
+  { id: '2', x: 25, y: 50, type: 'sharing', name: '물품2', quantity: 2, unit: '개', isOwner: true, zone: 'B동', floor: '4F' },
+  { id: '3', x: 75, y: 50, type: 'completed', name: '물품3', quantity: 1, unit: '개', isOwner: false, zone: 'B동', floor: '4F' },
 ]
 
 function getChipConfig(type: 'sharing' | 'completed', isOwner: boolean) {
@@ -145,26 +147,26 @@ export default function FloorMap({ pins = defaultPins, onPinSelect, onRemovePin 
                 isOwner={selectedPin.isOwner}
                 isReserver={rState !== 'sharing'}
                 onClose={() => setPendingDeleteId(selectedPin.id)}
+                actions={selectedPin.type === 'sharing' && !selectedPin.isOwner ? (
+                  <div className="flex gap-2">
+                    <SubButton
+                      label="예약하기"
+                      variant="main"
+                      className="flex-1"
+                      disabled={rState !== 'sharing'}
+                      onClick={() => reserve(selectedPin.id)}
+                    />
+                    <SubButton
+                      label="수령완료"
+                      variant="sub"
+                      className="flex-1"
+                      disabled={rState !== 'reserved'}
+                      onClick={() => complete(selectedPin.id)}
+                    />
+                  </div>
+                ) : undefined}
               />
             </ul>
-            {selectedPin.type === 'sharing' && !selectedPin.isOwner && (
-              <div className="mt-4 flex gap-2" onClick={(e) => e.stopPropagation()}>
-                <SubButton
-                  label="예약하기"
-                  variant="main"
-                  className="flex-1"
-                  disabled={rState !== 'sharing'}
-                  onClick={() => reserve(selectedPin.id)}
-                />
-                <SubButton
-                  label="수령완료"
-                  variant="sub"
-                  className="flex-1"
-                  disabled={rState !== 'reserved'}
-                  onClick={() => complete(selectedPin.id)}
-                />
-              </div>
-            )}
           </div>
         )
       })()}
