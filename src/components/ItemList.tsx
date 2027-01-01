@@ -51,12 +51,6 @@ const quantityColor: Record<ItemStatus, string> = {
   closed: 'text-gray-600',
 }
 
-const backgroundColor: Record<ItemStatus, string> = {
-  sharing: 'bg-gray-white',
-  completed: 'bg-gray-white',
-  reserved: 'bg-gray-white',
-  closed: 'bg-gray-white',
-}
 
 export default function ItemList({
   name,
@@ -83,7 +77,7 @@ export default function ItemList({
     return () => URL.revokeObjectURL(url)
   }, [image])
 
-  const bg = selected ? 'bg-gray-50' : backgroundColor[status]
+  const bg = selected ? 'bg-gray-50' : 'bg-gray-white'
   const isClickable = !!onSelect || !!actions
 
   return (
