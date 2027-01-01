@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
 import placeholder from '@/assets/list/item-placeholder.png'
 import clearIcon from '@/assets/register/clear.svg'
 import StatusChip from '@/components/StatusChip'
-import MoreIcon from '@/components/icons/MoreIcon'
 
 export type ItemStatus = 'sharing' | 'completed' | 'reserved' | 'closed'
 
@@ -19,7 +17,6 @@ export interface ItemListProps {
   onClose?: () => void
   onSelect?: () => void
   selected?: boolean
-  actions?: ReactNode
 }
 
 function getChipConfig(
@@ -51,7 +48,6 @@ const quantityColor: Record<ItemStatus, string> = {
   closed: 'text-gray-600',
 }
 
-
 export default function ItemList({
   name,
   status,
@@ -64,11 +60,9 @@ export default function ItemList({
   onClose,
   onSelect,
   selected = false,
-  actions,
 }: ItemListProps) {
   const chip = getChipConfig(status, isOwner, isReserver)
   const [preview, setPreview] = useState('')
-  const [expanded, setExpanded] = useState(false)
 
   useEffect(() => {
     if (!(image instanceof Blob)) return
@@ -78,20 +72,11 @@ export default function ItemList({
   }, [image])
 
   const bg = selected ? 'bg-gray-50' : 'bg-gray-white'
-  const isClickable = !!onSelect || !!actions
 
   return (
     <li
-      className={`relative rounded-xl px-4 ${bg} ${isClickable ? 'cursor-pointer' : ''}`}
-      onClick={
-        isClickable
-          ? (e) => {
-              e.stopPropagation()
-              onSelect?.()
-              if (actions) setExpanded((v) => !v)
-            }
-          : undefined
-      }
+      className={`relative rounded-xl px-4 ${bg} ${onSelect ? 'cursor-pointer' : ''}`}
+      onClick={onSelect ? (e) => { e.stopPropagation(); onSelect() } : undefined}
     >
       <div className="flex min-h-[85px] items-center gap-2">
         {status === 'sharing' && isOwner && onClose !== undefined && (
@@ -123,15 +108,7 @@ export default function ItemList({
             {location?.trim() && <p className="text-sm leading-6 text-gray-600">{location}</p>}
           </div>
         </div>
-
-        {actions && <MoreIcon className="ml-auto shrink-0 size-[22px]" />}
       </div>
-
-      {expanded && actions && (
-        <div className="pb-3" onClick={(e) => e.stopPropagation()}>
-          {actions}
-        </div>
-      )}
     </li>
   )
 }
