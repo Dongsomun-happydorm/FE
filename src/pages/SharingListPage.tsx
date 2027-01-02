@@ -43,7 +43,7 @@ export default function SharingListPage() {
           tabs={TABS}
           activeTab="list"
           onTabChange={(tab) => {
-            if (tab === 'map') navigate('/')
+            if (tab === 'map') navigate('/map')
           }}
         />
         <div>
