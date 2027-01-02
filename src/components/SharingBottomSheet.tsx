@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import ItemList from '@/components/ItemList'
 import SubButton from '@/components/SubButton'
+import ReservationConfirmModal from '@/components/ReservationConfirmModal'
 import type { ItemStatus } from '@/components/ItemList'
 
 type ReservationState = 'sharing' | 'reserved' | 'completed'
@@ -33,6 +35,8 @@ export default function SharingBottomSheet({
   onReserve,
   onComplete,
 }: SharingBottomSheetProps) {
+  const [showReserveConfirm, setShowReserveConfirm] = useState(false)
+
   return (
     <>
       {/* Backdrop */}
@@ -89,7 +93,7 @@ export default function SharingBottomSheet({
                 variant="main"
                 className="flex-1"
                 disabled={rState !== 'sharing'}
-                onClick={onReserve}
+                onClick={() => setShowReserveConfirm(true)}
               />
               <SubButton
                 label="수령완료"
@@ -102,6 +106,16 @@ export default function SharingBottomSheet({
           )}
         </div>
       </div>
+
+      {showReserveConfirm && (
+        <ReservationConfirmModal
+          onCancel={() => setShowReserveConfirm(false)}
+          onConfirm={() => {
+            setShowReserveConfirm(false)
+            onReserve()
+          }}
+        />
+      )}
     </>
   )
 }
