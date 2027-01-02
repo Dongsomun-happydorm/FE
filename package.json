@@ -12,10 +12,13 @@
   },
   "dependencies": {
     "@noonnu/maplestory-otf-bold": "^0.1.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "html5-qrcode": "^2.3.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
+    "three": "^0.188.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
@@ -23,6 +26,7 @@
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.90.0",
     "prettier": "^3.10.1",

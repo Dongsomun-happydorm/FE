@@ -1,12 +1,12 @@
-interface ConfirmDeleteModalProps {
+interface ReservationConfirmModalProps {
   onConfirm: () => void
   onCancel: () => void
 }
 
-export default function ConfirmDeleteModal({ onConfirm, onCancel }: ConfirmDeleteModalProps) {
+export default function ReservationConfirmModal({ onConfirm, onCancel }: ReservationConfirmModalProps) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4"
       onClick={onCancel}
     >
       <div
@@ -15,10 +15,10 @@ export default function ConfirmDeleteModal({ onConfirm, onCancel }: ConfirmDelet
       >
         <div className="mb-4 flex flex-col gap-1">
           <p className="typography-body1-semibold text-gray-black">
-            나눔 물품을 삭제하시겠습니까?
+            물품을 예약하시겠습니까?
           </p>
           <p className="typography-body2-regular text-gray-black">
-            삭제하면 복구할 수 없으며, 다시 나눔 물품을 등록해야합니다.
+            예약 후 n시간 내에 수령해야하며, 미수령 2회 누적 시 일정 시간동안 예약이 제한될 수 있습니다.
           </p>
         </div>
         <div className="flex gap-3.5">
@@ -32,9 +32,9 @@ export default function ConfirmDeleteModal({ onConfirm, onCancel }: ConfirmDelet
           <button
             type="button"
             onClick={onConfirm}
-            className="typography-body1-semibold flex h-15 flex-1 items-center justify-center rounded-xl bg-error-100 text-error-500"
+            className="typography-body1-semibold flex h-15 flex-1 items-center justify-center rounded-xl bg-secondary-500 text-gray-50"
           >
-            삭제하기
+            예약하기
           </button>
         </div>
       </div>
