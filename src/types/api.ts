@@ -15,26 +15,6 @@ export interface Profile {
   authStatus: string
 }
 
-// ─── 물품 ─────────────────────────────────────────────────────────────────────
-
-export interface ApiItem {
-  id: string
-  name: string
-  quantity: number
-  totalQuantity: number
-  unit: string
-  location: string
-  locationNote: string | null
-  status: 'sharing' | 'closed' | 'completed'
-  images: string[]
-  imageIds: string[]
-  isOwner: boolean
-  building: string
-  floor: string
-  zoneCode: 'MALE' | 'FEMALE' | 'COMMON'
-  createdAt: string
-}
-
 // ─── 예약 ─────────────────────────────────────────────────────────────────────
 
 export interface Reservation {
@@ -44,6 +24,31 @@ export interface Reservation {
   quantity: number
   createdAt: string
   receivedAt: string | null
+}
+
+// ─── 물품 ─────────────────────────────────────────────────────────────────────
+
+export interface ApiItem {
+  id: string
+  ownerId: string
+  owner: { displayName: string }
+  locationId: string
+  zoneCode: 'MALE' | 'FEMALE' | 'COMMON'
+  building: string
+  floor: string
+  name: string
+  quantity: number
+  totalQuantity: number
+  unit: string
+  location: string
+  locationNote: string | null
+  memo: string | null
+  images: string[]
+  imageIds: string[]
+  status: 'sharing' | 'closed' | 'completed'
+  createdAt: string
+  isOwner: boolean
+  viewerReservation: Reservation | null
 }
 
 export interface ReservationEntry {
