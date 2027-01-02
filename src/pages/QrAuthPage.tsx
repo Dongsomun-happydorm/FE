@@ -16,7 +16,7 @@ export default function QrAuthPage() {
   // 스캔 성공 시 React state → effect에서 navigate
   useEffect(() => {
     if (scannedData === null) return
-    navigate('/map', { state: { qrData: scannedData } })
+    navigate('/info', { state: { qrData: scannedData } })
   }, [scannedData, navigate])
 
   useEffect(() => {
