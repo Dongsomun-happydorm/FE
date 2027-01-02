@@ -1,6 +1,6 @@
 interface SubButtonProps {
   label: string
-  variant?: 'main' | 'sub' | 'primary-sub'
+  variant?: 'main' | 'sub' | 'primary-sub' | 'danger' | 'cancel'
   disabled?: boolean
   onClick?: () => void
   className?: string
@@ -20,6 +20,16 @@ const variantStyles = {
   'primary-sub': {
     base: 'bg-primary-100 text-primary-500',
     hover: 'hover:bg-primary-200',
+    disabled: 'bg-gray-100 text-gray-400',
+  },
+  danger: {
+    base: 'bg-error-100 text-error-500',
+    hover: 'hover:bg-red-200',
+    disabled: 'bg-gray-100 text-gray-400',
+  },
+  cancel: {
+    base: 'bg-gray-100 text-gray-500',
+    hover: 'hover:bg-gray-200',
     disabled: 'bg-gray-100 text-gray-400',
   },
 }

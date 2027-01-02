@@ -14,8 +14,9 @@ export interface ItemListProps {
   image?: string | Blob
   isOwner?: boolean
   isReserver?: boolean
-  bg?: string
   onClose?: () => void
+  onSelect?: () => void
+  selected?: boolean
 }
 
 function getChipConfig(
@@ -47,13 +48,6 @@ const quantityColor: Record<ItemStatus, string> = {
   closed: 'text-gray-600',
 }
 
-const backgroundColor: Record<ItemStatus, string> = {
-  sharing: 'bg-gray-white',
-  completed: 'bg-gray-100/40',
-  reserved: 'bg-gray-white',
-  closed: 'bg-gray-white',
-}
-
 export default function ItemList({
   name,
   status,
@@ -63,8 +57,9 @@ export default function ItemList({
   image,
   isOwner = false,
   isReserver = false,
-  bg,
   onClose,
+  onSelect,
+  selected = false,
 }: ItemListProps) {
   const chip = getChipConfig(status, isOwner, isReserver)
   const [preview, setPreview] = useState('')
@@ -76,37 +71,42 @@ export default function ItemList({
     return () => URL.revokeObjectURL(url)
   }, [image])
 
+  const bg = selected ? 'bg-gray-50' : 'bg-gray-white'
+
   return (
     <li
-      className={`relative flex min-h-[85px] items-center gap-2 rounded-xl px-4 ${bg ?? backgroundColor[status]}`}
+      className={`relative rounded-xl px-4 ${bg} ${onSelect ? 'cursor-pointer' : ''}`}
+      onClick={onSelect ? (e) => { e.stopPropagation(); onSelect() } : undefined}
     >
-      {status === 'sharing' && isOwner && onClose !== undefined && (
-        <button
-          type="button"
-          aria-label="나눔 취소"
-          onClick={onClose}
-          className="absolute top-2 right-2 cursor-pointer"
-        >
-          <img src={clearIcon} alt="" className="size-4" />
-        </button>
-      )}
-      <img
-        src={(typeof image === 'string' ? image : preview) || placeholder}
-        alt={name}
-        className="size-[53px] shrink-0 rounded-[9.217px] object-cover"
-      />
+      <div className="flex min-h-[85px] items-center gap-2">
+        {status === 'sharing' && isOwner && onClose !== undefined && (
+          <button
+            type="button"
+            aria-label="나눔 취소"
+            onClick={(e) => { e.stopPropagation(); onClose() }}
+            className="absolute top-2 right-2 cursor-pointer"
+          >
+            <img src={clearIcon} alt="" className="size-4" />
+          </button>
+        )}
+        <img
+          src={(typeof image === 'string' ? image : preview) || placeholder}
+          alt={name}
+          className="size-[53px] shrink-0 rounded-[9.217px] object-cover"
+        />
 
-      <div className="flex flex-col gap-[3px]">
-        <div className="flex flex-wrap items-center gap-x-2">
-          <p className="typography-body2-semibold text-[#303237]">{name}</p>
-          <StatusChip label={chip.label} variant={chip.variant} />
-        </div>
+        <div className="flex flex-1 flex-col gap-[3px]">
+          <div className="flex flex-wrap items-center gap-x-2">
+            <p className="typography-body2-semibold text-[#303237]">{name}</p>
+            <StatusChip label={chip.label} variant={chip.variant} />
+          </div>
 
-        <div className="flex items-baseline gap-1">
-          <p className={`typography-body2-semibold min-w-7 whitespace-nowrap ${quantityColor[status]}`}>
-            {quantity}{unit}
-          </p>
-          {location?.trim() && <p className="text-sm leading-6 text-gray-600">{location}</p>}
+          <div className="flex items-baseline gap-1">
+            <p className={`typography-body2-semibold min-w-7 whitespace-nowrap ${quantityColor[status]}`}>
+              {quantity}{unit}
+            </p>
+            {location?.trim() && <p className="text-sm leading-6 text-gray-600">{location}</p>}
+          </div>
         </div>
       </div>
     </li>

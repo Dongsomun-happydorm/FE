@@ -11,7 +11,7 @@ export default function Header() {
   return (
     <div className="flex h-13.5 items-center justify-between bg-white px-4">
       <div className="flex items-center gap-2">
-        <Link to="/" aria-label="나눔 지도" className="cursor-pointer">
+        <Link to="/map" aria-label="나눔 지도" className="cursor-pointer">
           <LocationPinIcon />
         </Link>
         <div className="flex items-center gap-1">

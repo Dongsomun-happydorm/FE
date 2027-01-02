@@ -10,7 +10,7 @@ export default function SharingStatusCards({
   completedCount,
 }: SharingStatusCardsProps) {
   return (
-    <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between px-4 py-3 gap-3">
+    <div className="relative flex items-center justify-between px-4 gap-3">
       <div className="flex flex-1 items-center gap-1 overflow-hidden rounded-lg bg-gray-50 p-4">
         <LocationPinIcon variant="primary" className="size-[18px] shrink-0" />
         <span className="typography-body2-semibold text-primary-500 whitespace-nowrap">
