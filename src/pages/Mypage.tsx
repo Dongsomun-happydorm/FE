@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import profileIcon from '@/assets/icons/icon-profile.svg'
 import MoreIcon from '@/components/icons/MoreIcon'
 import ItemList from '@/components/ItemList'
@@ -12,6 +12,8 @@ const ZONE_LABEL: Record<string, string> = {
   COMMON: '공용',
 }
 
+const LIMIT = 10
+
 interface MypageProps {
   onBack?: () => void
 }
@@ -19,24 +21,93 @@ interface MypageProps {
 export default function Mypage({ onBack = () => window.history.back() }: MypageProps) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [myItems, setMyItems] = useState<ApiItem[]>([])
+  const [itemsCursor, setItemsCursor] = useState<string | null | undefined>(undefined)
+  const [loadingItems, setLoadingItems] = useState(false)
+
   const [myReservations, setMyReservations] = useState<ReservationEntry[]>([])
+  const [reservationsCursor, setReservationsCursor] = useState<string | null | undefined>(undefined)
+  const [loadingReservations, setLoadingReservations] = useState(false)
+
   const [error, setError] = useState<string | null>(null)
 
+  const itemsSentinelRef = useRef<HTMLDivElement>(null)
+  const reservationsSentinelRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
-    Promise.all([
-      getProfile(),
-      getMyItems(),
-      getMyReservations(),
-    ])
-      .then(([prof, itemsPage, reservationsPage]) => {
-        setProfile(prof)
-        setMyItems(itemsPage.items)
-        setMyReservations(reservationsPage.items)
+    getProfile().then(setProfile).catch((err: unknown) =>
+      setError(err instanceof Error ? err.message : '데이터를 불러오지 못했습니다.')
+    )
+
+    setLoadingItems(true)
+    getMyItems({ limit: LIMIT })
+      .then((page) => {
+        setMyItems(page.items)
+        setItemsCursor(page.nextCursor)
       })
       .catch((err: unknown) =>
         setError(err instanceof Error ? err.message : '데이터를 불러오지 못했습니다.')
       )
+      .finally(() => setLoadingItems(false))
+
+    setLoadingReservations(true)
+    getMyReservations({ limit: LIMIT })
+      .then((page) => {
+        setMyReservations(page.items)
+        setReservationsCursor(page.nextCursor)
+      })
+      .catch((err: unknown) =>
+        setError(err instanceof Error ? err.message : '데이터를 불러오지 못했습니다.')
+      )
+      .finally(() => setLoadingReservations(false))
   }, [])
+
+  useEffect(() => {
+    const sentinel = itemsSentinelRef.current
+    if (!sentinel) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && itemsCursor && !loadingItems) {
+          setLoadingItems(true)
+          getMyItems({ limit: LIMIT, cursor: itemsCursor })
+            .then((page) => {
+              setMyItems((prev) => [...prev, ...page.items])
+              setItemsCursor(page.nextCursor)
+            })
+            .catch((err: unknown) =>
+              setError(err instanceof Error ? err.message : '데이터를 불러오지 못했습니다.')
+            )
+            .finally(() => setLoadingItems(false))
+        }
+      },
+      { threshold: 0.1 },
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [itemsCursor, loadingItems])
+
+  useEffect(() => {
+    const sentinel = reservationsSentinelRef.current
+    if (!sentinel) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && reservationsCursor && !loadingReservations) {
+          setLoadingReservations(true)
+          getMyReservations({ limit: LIMIT, cursor: reservationsCursor })
+            .then((page) => {
+              setMyReservations((prev) => [...prev, ...page.items])
+              setReservationsCursor(page.nextCursor)
+            })
+            .catch((err: unknown) =>
+              setError(err instanceof Error ? err.message : '데이터를 불러오지 못했습니다.')
+            )
+            .finally(() => setLoadingReservations(false))
+        }
+      },
+      { threshold: 0.1 },
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [reservationsCursor, loadingReservations])
 
   function reservationStatus(entry: ReservationEntry): ItemStatus {
     if (entry.reservation.status === 'received') return 'completed'
@@ -91,7 +162,7 @@ export default function Mypage({ onBack = () => window.history.back() }: MypageP
           <h2 id="my-shares" className="typography-body2-semibold text-gray-black px-4 py-4">
             내 나눔
           </h2>
-          {myItems.length === 0 && !error ? (
+          {myItems.length === 0 && !loadingItems && !error ? (
             <p className="typography-body2-regular px-4 pb-4 text-gray-500">
               등록한 나눔 물품이 없어요.
             </p>
@@ -111,6 +182,10 @@ export default function Mypage({ onBack = () => window.history.back() }: MypageP
               ))}
             </ul>
           )}
+          <div ref={itemsSentinelRef} className="h-1" />
+          {loadingItems && (
+            <p className="typography-body2-regular px-4 py-3 text-center text-gray-400">불러오는 중...</p>
+          )}
         </section>
 
         {/* 내 예약 */}
@@ -119,7 +194,7 @@ export default function Mypage({ onBack = () => window.history.back() }: MypageP
           <h2 id="my-reservations" className="typography-body2-semibold text-gray-black px-4 py-4">
             내 예약
           </h2>
-          {myReservations.length === 0 && !error ? (
+          {myReservations.length === 0 && !loadingReservations && !error ? (
             <p className="typography-body2-regular px-4 pb-4 text-gray-500">
               예약한 물품이 없어요.
             </p>
@@ -147,6 +222,10 @@ export default function Mypage({ onBack = () => window.history.back() }: MypageP
                 )
               )}
             </ul>
+          )}
+          <div ref={reservationsSentinelRef} className="h-1" />
+          {loadingReservations && (
+            <p className="typography-body2-regular px-4 py-3 text-center text-gray-400">불러오는 중...</p>
           )}
         </section>
       </main>
