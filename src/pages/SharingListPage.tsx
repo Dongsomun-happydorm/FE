@@ -36,7 +36,7 @@ export default function SharingListPage() {
   }
 
   return (
-    <div className="bg-gray-white relative flex h-dvh w-full flex-col">
+    <div className="bg-gray-white relative flex h-dvh w-full flex-col overflow-hidden">
       <div className="shrink-0">
         <Header />
         <TabBar
