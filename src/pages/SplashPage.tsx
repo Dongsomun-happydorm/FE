@@ -6,7 +6,6 @@ export default function SplashPage() {
   const navigate = useNavigate()
 
   function handleKakaoLogin() {
-    // navigate('/map')
     navigate('qrcode')
   }
 
